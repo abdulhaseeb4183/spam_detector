@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center fade-in-up">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold text-gradient">Real-Time Analysis</h1>
+            <p class="text-muted">Enter messages below to check for spam or fraudulent content.</p>
+        </div>
+
+        <form method="POST" class="mb-5">
+            <div class="card border-0 shadow-lg p-4 rounded-4">
+                <div class="card-body">
+                    <label class="form-label fw-bold text-primary small text-uppercase mb-3">Input Text</label>
+                    <textarea name="messages" class="form-control modern-input mb-4" rows="6" 
+                              placeholder="Paste messages here (one per line)...">{{ request.form.messages }}</textarea>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary py-3">
+                            <i class="fas fa-microscope me-2"></i> Analyze Content
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        {% if results %}
+        <div class="mt-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0">Analysis Results</h4>
+                <span class="text-muted small">{{ results|length }} total checks</span>
+            </div>
+
+            <div class="row g-3">
+                {% for r in results %}
+                <div class="col-12">
+                    <div class="message-card {{ 'spam-card' if r.label == 'Spam' else 'ham-card' }} border-0 shadow-sm fade-in-up">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <p class="mb-2 pe-4">{{ r.text }}</p>
+                            </div>
+                            <div class="text-end" style="min-width: 120px;">
+                                <span class="badge {{ 'bg-danger' if r.label == 'Spam' else 'bg-success' }} mb-2 w-100">
+                                    {{ r.label }}
+                                </span>
+                                <div class="small fw-bold text-muted">{{ "%.2f"|format(r.confidence) }}% Match</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if download_file %}
+            <div class="text-center mt-5">
+                <a href="{{ url_for('main.batch') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-5">
+                    <i class="fas fa-chevron-left me-2"></i> Back to Batch
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

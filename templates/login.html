@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4 text-gradient">Login to SpamGuard AI</h2>
+                <form method="POST">
+                    <div class="mb-3">
+                        <input type="text" name="username" class="form-control modern-input" placeholder="Username" required>
+                    </div>
+                    <div class="mb-4">
+                        <input type="password" name="password" class="form-control modern-input" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">Login</button>
+                </form>
+                <p class="text-center mt-3 text-white">
+                    Don't have an account? <a href="/register" class="text-warning">Register here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

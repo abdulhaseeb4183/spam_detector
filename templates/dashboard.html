@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row align-items-center mb-5 fade-in-up">
+    <div class="col-md-8">
+        <h1 class="display-5 fw-bold text-gradient">Dashboard</h1>
+        <p class="text-muted">Welcome back, {{ current_user.username }}. Here is an overview of your recent activity.</p>
+    </div>
+    <div class="col-md-4 text-md-end">
+        <a href="/predict" class="btn btn-primary shadow-sm">
+            <i class="fas fa-plus me-2"></i> New Prediction
+        </a>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="row g-4 mb-5 fade-in-up" style="animation-delay: 0.1s;">
+    <div class="col-md-4">
+        <div class="card p-4 border-0 shadow-sm h-100">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3 text-primary">
+                    <i class="fas fa-microchip fa-2x"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0">Model Status</h6>
+                    <h4 class="fw-bold mb-0">Naive Bayes V1</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 border-0 shadow-sm h-100">
+            <div class="d-flex align-items-center">
+                <div class="bg-success bg-opacity-10 p-3 rounded-3 me-3 text-success">
+                    <i class="fas fa-check-shield fa-2x"></i>
+                </div>
+                <div>
+                    <h6 class="text-muted mb-0">Accuracy</h6>
+                    <h4 class="fw-bold mb-0">~98.5% <small class="text-muted fw-normal" style="font-size: 0.7rem">Baseline</small></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 border-0 shadow-sm h-100">
+            <div class="d-flex align-items-center text-warning">
+                <div class="bg-warning bg-opacity-10 p-3 rounded-3 me-3">
+                    <i class="fas fa-file-csv fa-2x"></i>
+                </div>
+                <div class="text-dark">
+                    <h6 class="text-muted mb-0">Bulk Mode</h6>
+                    <h4 class="fw-bold mb-0">Ready</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Table -->
+<div class="fade-in-up" style="animation-delay: 0.2s;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0"><i class="fas fa-history me-2 text-muted"></i> Recent Activity</h3>
+        <button id="refreshHistory" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+            <i class="fas fa-sync-alt me-1"></i> Refresh
+        </button>
+    </div>
+    
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table mb-0 table-hover">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Content Preview</th>
+                        <th>Classification</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    <tr>
+                        <td colspan="4" class="text-center py-5">
+                            <div class="spinner-border text-primary spinner-border-sm me-2"></div>
+                            Loading recent activity...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadHistory() {
+    const tableBody = document.getElementById('historyTableBody');
+    try {
+        const response = await fetch('/api/history');
+        const data = await response.json();
+        
+        if (data.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-5 text-muted">No recent activity found.</td></tr>`;
+            return;
+        }
+
+        tableBody.innerHTML = data.map(item => `
+            <tr>
+                <td class="text-muted" style="font-size: 0.85rem">${item.timestamp}</td>
+                <td class="fw-medium text-truncate" style="max-width: 400px;">${item.text}</td>
+                <td>
+                    <span class="badge ${item.label === 'Spam' ? 'bg-danger text-white' : 'bg-success text-white'}">
+                        ${item.label}
+                    </span>
+                </td>
+                <td class="fw-bold text-muted">${item.confidence}</td>
+            </tr>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading history:', error);
+        tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-5 text-danger">Failed to load history.</td></tr>`;
+    }
+}
+
+// Load on start
+loadHistory();
+
+// Refresh button
+document.getElementById('refreshHistory').addEventListener('click', () => {
+    const btn = document.getElementById('refreshHistory');
+    btn.innerHTML = '<i class="fas fa-sync-alt fa-spin me-1"></i> Refreshing...';
+    loadHistory().finally(() => {
+        setTimeout(() => {
+            btn.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Refresh';
+        }, 500);
+    });
+});
+
+// Auto refresh every 30 seconds
+setInterval(loadHistory, 30000);
+</script>
+{% endblock %}

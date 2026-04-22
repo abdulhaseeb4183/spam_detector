@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# Secrets & Config
+.env
+instance/
+config.py.local
+
+# Databases
+*.db
+*.sqlite3
+
+# Project Specific
+models/*.pkl
+static/uploads/*
+!static/uploads/.gitkeep
+test_messages.csv
