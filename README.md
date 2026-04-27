@@ -59,6 +59,8 @@ The app will be available at `http://127.0.0.1:5000`.
 - `models/`: Trained ML models (Pickle files)
 - `run.py`: Application entry point
 
-## 📜 License
+## Screenshots
 
-Distributed under the MIT License.
+<img width="1917" height="949" alt="Screenshot 2026-04-27 195933" src="https://github.com/user-attachments/assets/7bf1572c-a7ac-4d53-a77d-d5aba8dc01c2" />
+<img width="1919" height="937" alt="Screenshot 2026-04-27 200139" src="https://github.com/user-attachments/assets/ae5c21ad-dc91-4e7d-a7e9-b40c2bb1be46" />
+<img width="1919" height="940" alt="Screenshot 2026-04-27 200230" src="https://github.com/user-attachments/assets/dab2e3ca-9b0c-495b-ac6a-3b5e3bfea5d5" />
